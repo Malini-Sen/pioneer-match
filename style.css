@@ -18,9 +18,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("fonts/BricolageGrotesque-latin.woff2") format("woff2");
-  font-weight: 700 800;
+  font-family: "Fraunces";
+  src: url("fonts/Fraunces-latin.woff2") format("woff2");
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -145,9 +145,8 @@ button, a { touch-action: manipulation; }
 #screen-start, #screen-end { overflow-y: auto; }
 #screen-start { isolation: isolate; overflow-x: hidden; }
 .start-bg-cards {
-  position: fixed; inset: -14vh -14vw; z-index: 0; pointer-events: none;
+  position: fixed; inset: -24px -60px; z-index: 0; pointer-events: none;
   display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2vw, 18px);
-  transform: rotate(-5deg);
   overflow: hidden;
 }
 .start-bg-cards::after {
@@ -227,31 +226,39 @@ button, a { touch-action: manipulation; }
 .eyebrow { margin: 0; letter-spacing: .2em; font-weight: 700; color: var(--brand-2); font-size: .85rem; }
 .logo {
   margin: 0;
-  display: flex; flex-direction: column; align-items: center; gap: .06em;
-  font-family: "Bricolage Grotesque", var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.85rem, 13.5vw, 4rem);
-  line-height: 1.05; letter-spacing: -.025em;
+  display: flex; flex-direction: column; align-items: center; gap: .04em;
+  font-family: "Fraunces", var(--font-display);
+  font-weight: 900;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72;
+  font-size: clamp(2.9rem, 14vw, 4.1rem);
+  line-height: 1.06; letter-spacing: -.015em;
 }
 .logo-word {
   display: block;
   color: #111111;
-  text-shadow: .055em .055em 0 #FFFFFF, .09em .09em 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  text-shadow: none;
 }
-/* Mini matching cards for the two "e"s in "Pioneer" */
+/* Interactive mini matching cards for the two "e"s in "Pioneer" */
 .e-card {
   display: inline-block; position: relative;
-  width: .74em; height: .96em; margin: 0 .028em;
+  width: .72em; height: .94em; margin: 0 .03em;
   vertical-align: -.12em; perspective: 600px;
-  font-size: 1em;
+  font-size: 1em; cursor: pointer;
+  border-radius: .16em;
+  user-select: none; -webkit-user-select: none;
 }
+.e-card:focus-visible { outline: 3px solid var(--brand-cyan); outline-offset: 3px; }
 .e-inner {
   position: absolute; inset: 0;
   transform-style: preserve-3d;
-  transform: rotateY(180deg); /* default resting state (reduced-motion safe) */
+  transform: rotateY(0deg);
+  transition: transform .52s cubic-bezier(.3, 1.15, .36, 1);
 }
-.e-1 .e-inner { animation: matchFlip1 5.6s cubic-bezier(.3, 1.15, .36, 1) infinite; }
-.e-2 .e-inner { animation: matchFlip2 5.6s cubic-bezier(.3, 1.15, .36, 1) infinite; }
+.e-card.is-flipped .e-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .e-card:hover .e-inner { filter: brightness(1.04); }
+  .e-card:not(.is-flipped):hover .e-inner { transform: translateY(-2px) rotateY(14deg); }
+}
 .e-back, .e-front {
   position: absolute; inset: 0; border-radius: .16em;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -273,12 +280,17 @@ button, a { touch-action: manipulation; }
   transform: rotateY(180deg);
   background: var(--surface);
   color: #111111; text-shadow: none;
-  border: .06em solid var(--ok-sage);
-  box-shadow: 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink));
+  border: .058em solid var(--line);
+  box-shadow: 0 .055em 0 color-mix(in srgb, var(--ink) 20%, transparent);
   line-height: 1; padding-bottom: .1em;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
 }
-.e-1 .e-front { animation: matchGlow 5.6s ease infinite; }
-.e-2 .e-front { animation: matchGlow 5.6s ease infinite; }
+.e-card.is-matched .e-front {
+  border-color: var(--ok-sage);
+  background: color-mix(in srgb, var(--ok-sage) 10%, var(--surface));
+  box-shadow: 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink));
+  animation: eMatchPop .58s cubic-bezier(.22, 1.2, .36, 1);
+}
 /* Tiny checkmark dot pops in when both "e" cards match */
 .e-front::after {
   content: "✓"; position: absolute; top: -.14em; right: -.14em;
@@ -287,33 +299,15 @@ button, a { touch-action: manipulation; }
   background: var(--ok-sage); color: #FFFFFF;
   font-family: var(--font-body); font-size: .56em; font-weight: 800; line-height: 1;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+  opacity: 0; transform: scale(0);
+  transition: opacity .2s ease, transform .26s cubic-bezier(.22, 1.3, .36, 1);
 }
-.e-1 .e-front::after, .e-2 .e-front::after { animation: matchTick 5.6s ease infinite; }
+.e-card.is-matched .e-front::after { opacity: 1; transform: scale(1); }
 
-@keyframes matchFlip1 {
-  0%, 8%   { transform: rotateY(0deg) scale(1); }
-  20%, 34% { transform: rotateY(180deg) scale(1); }
-  41%      { transform: rotateY(180deg) scale(1.13) rotate(-3deg); }
-  48%, 84% { transform: rotateY(180deg) scale(1); }
-  94%, 100%{ transform: rotateY(0deg) scale(1); }
-}
-@keyframes matchFlip2 {
-  0%, 16%  { transform: rotateY(0deg) scale(1); }
-  28%, 34% { transform: rotateY(180deg) scale(1); }
-  41%      { transform: rotateY(180deg) scale(1.13) rotate(3deg); }
-  48%, 84% { transform: rotateY(180deg) scale(1); }
-  94%, 100%{ transform: rotateY(0deg) scale(1); }
-}
-@keyframes matchGlow {
-  0%, 35%  { box-shadow: 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink)); background: var(--surface); }
-  41%, 52% { box-shadow: 0 0 0 .08em color-mix(in srgb, var(--ok-sage) 35%, transparent), 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink)); background: color-mix(in srgb, var(--ok-sage) 12%, var(--surface)); }
-  62%, 100%{ box-shadow: 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink)); background: var(--surface); }
-}
-@keyframes matchTick {
-  0%, 36%  { opacity: 0; transform: scale(0); }
-  43%      { opacity: 1; transform: scale(1.22); }
-  49%, 84% { opacity: 1; transform: scale(1); }
-  92%, 100%{ opacity: 0; transform: scale(0); }
+@keyframes eMatchPop {
+  0%   { transform: rotateY(180deg) scale(1); }
+  38%  { transform: rotateY(180deg) scale(1.14); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--ok-sage) 35%, transparent), 0 .055em 0 color-mix(in srgb, var(--ok-sage) 82%, var(--ink)); }
+  100% { transform: rotateY(180deg) scale(1); }
 }
 .tagline { margin: 0 0 6px; color: var(--ink-soft); max-width: 30ch; }
 .modes { border: 0; padding: 0; margin: 0 0 6px; width: 100%; }
