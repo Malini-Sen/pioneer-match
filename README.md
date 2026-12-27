@@ -13,7 +13,7 @@ A memory-card game for the GWIST website. Flip two cards to match a woman in STE
 | `data.js` | All content: `CONFIG` (site URL, difficulty modes, star thresholds, messages) and `PIONEERS` (35 women) |
 | `game.js` | All game logic, no content |
 | `images/` | Portraits from Wikimedia Commons (credited in each popup) |
-| `fonts/` | Open Sans & Lora (SIL Open Font License), bundled so the game works offline |
+| `fonts/` | Open Sans, Lora & Fraunces (SIL Open Font License), bundled so the game works offline |
 | `FACT-CHECK.md` | Checklist for the second team member to verify every fact |
 
 ## How it plays
