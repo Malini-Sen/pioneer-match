@@ -1,6 +1,7 @@
 /* =====================================================================
    PIONEER MATCH — STYLES
-   Swap these variables for the official GWIST colours and fonts.
+   Every major color mirrors CONFIG.theme in data.js.
+   Updating any hex value in CONFIG.theme automatically re-themes the game.
    ===================================================================== */
 @font-face {
   font-family: "Open Sans";
@@ -11,29 +12,42 @@
 }
 
 :root {
-  /* Brand: sampled from the GWIST (DS Brar Center for Girls and Women in STEM) Instagram */
-  --brand: #007876;          /* GWIST teal: post backgrounds */
-  --brand-dark: #004646;     /* deep teal: logo background */
-  --brand-2: #0f8f8c;        /* lighter teal for small labels */
-  --accent: #f0c350;         /* GWIST gold: highlighted headline text */
-  --accent-shadow: #c99a25;
-  --accent-ink: #003a3a;
+  /* Overarching GWiST × Plaksha theme (mirrored from CONFIG.theme in data.js) */
+  --paper: #F4E9DA;          /* Derived from GWiST logo parchment (#F0E0CD) */
+  --ink: #044544;            /* Exact GWiST logo pine ink */
+  --brand-teal: #027978;     /* Exact Plaksha logo canopy teal */
+  --brand-cyan: #03A2B5;     /* Exact Plaksha logo lagoon cyan */
+  --bug-coral: #C84B31;      /* Bug stamp & mismatch accent */
+  --ok-sage: #1D7A57;        /* Solved / matched accent */
+  --hint-ochre: #B5710A;     /* Hints, stars & hot streak accent */
+
+  /* Derived brand & button tokens (auto-adapt when theme hex values change) */
+  --brand: var(--brand-teal);
+  --brand-dark: var(--ink);
+  --brand-2: color-mix(in srgb, var(--brand-cyan) 50%, var(--ink));
+  --accent: var(--hint-ochre);
+  --accent-ink: color-mix(in srgb, var(--hint-ochre) 78%, var(--ink));
+  --accent-shadow: color-mix(in srgb, var(--ink) 88%, var(--brand-teal));
+  --btn-bg: var(--brand-teal);
+  --btn-ink: #FFFDF9;
+  --on-color: #FFFDF9;
 
   /* Surfaces */
-  --bg: #f3f8f8;
-  --bg-2: #dceeed;
-  --surface: #ffffff;
-  --ink: #12302f;
-  --ink-soft: #4d6a69;
-  --line: #c9dedd;
+  --bg: var(--paper);
+  --bg-2: color-mix(in srgb, var(--paper) 65%, #FFFFFF);
+  --surface: color-mix(in srgb, var(--paper) 28%, #FFFFFF);
+  --ink-soft: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 20%, var(--paper));
 
-  /* Groups (gold + two harmonising colours from GWIST posts) */
-  --historical: #c48f12;     /* gold, darkened for contrast on white */
-  --historical-bg: #fdf3d6;
-  --india: #b9472f;          /* terracotta */
-  --india-bg: #fbe8e2;
-  --present: #1f6fb2;        /* blue */
-  --present-bg: #e3eefa;
+  /* Groups mapped to overarching theme */
+  --historical: var(--hint-ochre);
+  --historical-ink: var(--accent-ink);
+  --historical-bg: color-mix(in srgb, var(--hint-ochre) 12%, var(--surface));
+  --india: var(--bug-coral);
+  --india-bg: color-mix(in srgb, var(--bug-coral) 11%, var(--surface));
+  --present: var(--brand-cyan);
+  --present-ink: var(--brand-2);
+  --present-bg: color-mix(in srgb, var(--brand-cyan) 11%, var(--surface));
 
   /* Type: GWIST uses Open Sans (bundled in fonts/) */
   --font-display: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -42,7 +56,8 @@
   /* Shape */
   --radius: 14px;
   --radius-card: 10px;
-  --shadow: 0 2px 6px rgba(0, 50, 50, .12), 0 8px 20px rgba(0, 50, 50, .08);
+  --shadow: 0 2px 6px color-mix(in srgb, var(--ink) 12%, transparent),
+            0 8px 20px color-mix(in srgb, var(--ink) 8%, transparent);
   --flip-ms: 420ms;
 }
 
@@ -57,7 +72,7 @@ body {
 }
 button { font: inherit; color: inherit; }
 button, a { touch-action: manipulation; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--brand-cyan); outline-offset: 2px; }
 
 #app { height: 100vh; height: 100dvh; position: relative; }
 
@@ -76,9 +91,11 @@ button, a { touch-action: manipulation; }
   transition: transform .12s ease, background .2s ease;
 }
 .btn:active { transform: scale(.97); }
-.btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 var(--accent-shadow); }
+.btn-primary { background: var(--btn-bg); color: var(--btn-ink); box-shadow: 0 4px 0 var(--accent-shadow); }
+.btn-primary:hover { background: color-mix(in srgb, var(--btn-bg) 88%, var(--ink)); }
 .btn-primary:active { box-shadow: 0 1px 0 var(--accent-shadow); transform: translateY(3px); }
 .btn-ghost { background: transparent; color: var(--brand); border: 2px solid var(--line); }
+.btn-ghost:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, transparent); }
 .btn-big { font-size: 1.2rem; padding: 14px 40px; min-width: 220px; }
 .icon-btn {
   width: 44px; height: 44px; flex: none;
@@ -88,7 +105,7 @@ button, a { touch-action: manipulation; }
 .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--brand); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .pill {
   display: inline-block; min-width: 2em; padding: 2px 8px; border-radius: 999px;
-  background: var(--brand); color: #fff; font-size: .8rem; font-weight: 700; text-align: center;
+  background: var(--brand); color: var(--on-color); font-size: .8rem; font-weight: 700; text-align: center;
 }
 .pill:empty { display: none; }
 .site-link { color: var(--ink-soft); font-size: .9rem; text-decoration: none; margin-top: 4px; }
@@ -105,7 +122,7 @@ button, a { touch-action: manipulation; }
   margin: 0; font-family: var(--font-display); font-size: clamp(2.4rem, 12vw, 3.4rem);
   line-height: .95; color: var(--brand); letter-spacing: -.02em;
 }
-.logo span { color: var(--accent-shadow); }
+.logo span { color: var(--accent); }
 .tagline { margin: 0 0 6px; color: var(--ink-soft); max-width: 30ch; }
 .modes { border: 0; padding: 0; margin: 0 0 6px; width: 100%; }
 .modes legend { font-weight: 600; margin: 0 auto 8px; color: var(--ink-soft); font-size: .9rem; }
@@ -116,8 +133,8 @@ button, a { touch-action: manipulation; }
 }
 .mode b { font-size: 1.05rem; }
 .mode small { color: var(--ink-soft); font-size: .78rem; }
-.mode[aria-checked="true"] { border-color: var(--brand); background: var(--brand); color: #fff; }
-.mode[aria-checked="true"] small { color: #cfeeed; }
+.mode[aria-checked="true"] { border-color: var(--brand); background: var(--brand); color: var(--on-color); }
+.mode[aria-checked="true"] small { color: color-mix(in srgb, var(--paper) 92%, #FFFFFF); }
 
 /* ------------------------------------------------------------- HUD */
 .hud { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -158,10 +175,10 @@ button, a { touch-action: manipulation; }
 }
 .face-back {
   background:
-    radial-gradient(circle at 30% 25%, rgba(255,255,255,.18) 0 18%, transparent 19%),
-    radial-gradient(circle at 75% 80%, rgba(255,255,255,.1) 0 22%, transparent 23%),
+    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--brand-cyan) 36%, transparent) 0 22%, transparent 23%),
+    radial-gradient(circle at 76% 82%, color-mix(in srgb, var(--paper) 14%, transparent) 0 22%, transparent 23%),
     linear-gradient(145deg, var(--brand), var(--brand-dark));
-  color: #fff; border: 2px solid rgba(255,255,255,.25);
+  color: var(--on-color); border: 2px solid color-mix(in srgb, var(--paper) 28%, transparent);
 }
 .face-back .mark { font-family: var(--font-display); font-weight: 800; font-size: 2.4em; opacity: .9; }
 .face-front {
@@ -170,23 +187,27 @@ button, a { touch-action: manipulation; }
 }
 .face-front .kind {
   font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--g); margin-bottom: .3em;
+  color: var(--gi, var(--g)); margin-bottom: .3em;
 }
 .face-front .txt { font-weight: 600; line-height: 1.2; width: 100%; overflow-wrap: normal; word-break: normal; }
 .card[data-kind="name"] .txt { font-family: var(--font-display); font-size: 1.15em; font-weight: 700; }
-.card[data-kind="clue"] .face-front { background: var(--gb, #fff); }
+.card[data-kind="clue"] .face-front { background: var(--gb, var(--surface)); }
 .card[data-kind="clue"] .txt { font-size: .98em; font-weight: 500; }
 
-.card[data-group="historical"] { --g: var(--historical); --gb: var(--historical-bg); }
-.card[data-group="india"]      { --g: var(--india);      --gb: var(--india-bg); }
-.card[data-group="present"]    { --g: var(--present);    --gb: var(--present-bg); }
+.card[data-group="historical"] { --g: var(--historical); --gi: var(--historical-ink); --gb: var(--historical-bg); }
+.card[data-group="india"]      { --g: var(--india);      --gi: var(--india);          --gb: var(--india-bg); }
+.card[data-group="present"]    { --g: var(--present);    --gi: var(--present-ink);    --gb: var(--present-bg); }
 
 .card.matched { cursor: default; }
-.card.matched .face-front { animation: pop .45s ease; box-shadow: 0 0 0 3px var(--g), var(--shadow); }
-.card.matched .face-front::after {
-  content: "✓"; position: absolute; top: 3px; right: 6px; font-weight: 800; color: var(--g); font-size: 1em;
+.card.matched .face-front {
+  animation: pop .45s ease;
+  border-color: var(--ok-sage);
+  box-shadow: 0 0 0 3px var(--ok-sage), var(--shadow);
 }
-.card.wrong .face-front { animation: shake .4s ease; }
+.card.matched .face-front::after {
+  content: "✓"; position: absolute; top: 3px; right: 6px; font-weight: 800; color: var(--ok-sage); font-size: 1em;
+}
+.card.wrong .face-front { animation: shake .4s ease; border-color: var(--bug-coral); }
 
 @keyframes pop { 50% { transform: rotateY(180deg) scale(1.07); } }
 @keyframes shake {
@@ -197,23 +218,24 @@ button, a { touch-action: manipulation; }
 /* ------------------------------------------------------------- Tags */
 .tag {
   display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--brand);
+  letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; color: var(--on-color); background: var(--brand);
 }
-.tag.historical { background: var(--historical); }
+.tag.historical { background: var(--historical-ink); }
 .tag.india { background: var(--india); }
-.tag.present { background: var(--present); }
+.tag.present { background: var(--present-ink); }
 
 /* ------------------------------------------------------------- Bio dialog */
 .bio {
   border: 0; padding: 0; background: transparent; width: min(440px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px); overflow: visible;
 }
-.bio::backdrop { background: rgba(0, 40, 40, .6); backdrop-filter: blur(2px); }
+.bio::backdrop { background: color-mix(in srgb, var(--ink) 62%, transparent); backdrop-filter: blur(2px); }
 .bio[open] .bio-card { animation: rise .3s cubic-bezier(.3,.7,.3,1); }
 .bio-card {
   background: var(--surface); border-radius: 20px; padding: 18px;
   display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 24px);
-  border-top: 6px solid var(--g, var(--brand)); box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  border-top: 6px solid var(--g, var(--brand));
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--ink) 32%, transparent);
 }
 .bio-kicker { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-2); }
 .bio-top { display: flex; gap: 14px; align-items: center; }
@@ -225,17 +247,17 @@ button, a { touch-action: manipulation; }
   display: grid; place-items: center;
 }
 .bio-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
-.initials { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; color: var(--g, var(--brand)); }
+.initials { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; color: var(--gi, var(--g, var(--brand))); }
 .bio-body { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .bio-body p { margin: 0; line-height: 1.45; font-size: .95rem; }
 .bio-contribution { font-weight: 600; padding: 8px 10px; border-radius: 10px; background: var(--gb, var(--bg-2)); }
-.bio-fact { background: #fdf3d6; padding: 8px 10px; border-radius: 10px; }
+.bio-fact { background: var(--historical-bg); border-left: 3px solid var(--hint-ochre); padding: 8px 10px; border-radius: 10px; }
 .bio-credit { font-size: .72rem !important; color: var(--ink-soft); }
 .bio-credit:empty { display: none; }
 #btn-continue { align-self: stretch; }
-.bio.historical { --g: var(--historical); --gb: var(--historical-bg); }
-.bio.india { --g: var(--india); --gb: var(--india-bg); }
-.bio.present { --g: var(--present); --gb: var(--present-bg); }
+.bio.historical { --g: var(--historical); --gi: var(--historical-ink); --gb: var(--historical-bg); }
+.bio.india { --g: var(--india); --gi: var(--india); --gb: var(--india-bg); }
+.bio.present { --g: var(--present); --gi: var(--present-ink); --gb: var(--present-bg); }
 
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 
@@ -252,7 +274,7 @@ button, a { touch-action: manipulation; }
 .results div { background: var(--surface); border-radius: var(--radius); padding: 10px 4px; box-shadow: var(--shadow); }
 .results dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
 .results dd { margin: 2px 0 0; font-weight: 700; font-size: 1.25rem; color: var(--brand); font-variant-numeric: tabular-nums; }
-.new-best { margin: 0; font-weight: 700; color: var(--accent-shadow); }
+.new-best { margin: 0; font-weight: 700; color: color-mix(in srgb, var(--ok-sage) 86%, var(--ink)); }
 
 /* ------------------------------------------------------------- Gallery */
 #screen-gallery { gap: 10px; }
@@ -263,10 +285,10 @@ button, a { touch-action: manipulation; }
   border: 2px solid var(--line); background: var(--surface); border-radius: 999px;
   padding: 6px 12px; font-size: .85rem; font-weight: 600; cursor: pointer;
 }
-.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
-.chip[data-group="historical"][aria-pressed="true"] { background: var(--historical); border-color: var(--historical); }
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-color); }
+.chip[data-group="historical"][aria-pressed="true"] { background: var(--historical-ink); border-color: var(--historical-ink); }
 .chip[data-group="india"][aria-pressed="true"] { background: var(--india); border-color: var(--india); }
-.chip[data-group="present"][aria-pressed="true"] { background: var(--present); border-color: var(--present); }
+.chip[data-group="present"][aria-pressed="true"] { background: var(--present-ink); border-color: var(--present-ink); }
 .gallery-grid {
   list-style: none; margin: 0; padding: 2px 2px 12px; overflow-y: auto; flex: 1;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; align-content: start;
@@ -281,12 +303,12 @@ button, a { touch-action: manipulation; }
 .g-item .initials { font-size: 1.6rem; }
 .g-item .g-name { padding: 6px 4px; font-size: .78rem; font-weight: 600; line-height: 1.2; min-height: 2.9em; display: grid; place-items: center; text-align: center; }
 .g-item.locked { cursor: default; }
-.g-item.locked .g-photo { background: var(--bg-2); }
+.g-item.locked .g-photo { background: color-mix(in srgb, var(--ink) 8%, var(--paper)); }
 .g-item.locked .g-photo::before { content: "?"; font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--line); }
 .g-item.locked .g-name { color: var(--ink-soft); }
-.g-item[data-group="historical"] { --g: var(--historical); --gb: var(--historical-bg); }
-.g-item[data-group="india"] { --g: var(--india); --gb: var(--india-bg); }
-.g-item[data-group="present"] { --g: var(--present); --gb: var(--present-bg); }
+.g-item[data-group="historical"] { --g: var(--historical); --gi: var(--historical-ink); --gb: var(--historical-bg); }
+.g-item[data-group="india"] { --g: var(--india); --gi: var(--india); --gb: var(--india-bg); }
+.g-item[data-group="present"] { --g: var(--present); --gi: var(--present-ink); --gb: var(--present-bg); }
 .gallery-empty { grid-column: 1 / -1; text-align: center; color: var(--ink-soft); }
 
 /* ------------------------------------------------------------- Motion */

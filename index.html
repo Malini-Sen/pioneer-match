@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#007876">
+  <meta name="theme-color" content="#027978">
   <title>Pioneer Match</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -101,6 +101,26 @@
   </dialog>
 
   <script src="data.js"></script>
+  <script>
+    // Mirror CONFIG.theme hex values onto CSS custom properties on load (UI only).
+    if (typeof CONFIG !== "undefined" && CONFIG.theme) {
+      const root = document.documentElement.style;
+      const map = {
+        paper: "--paper",
+        ink: "--ink",
+        brandTeal: "--brand-teal",
+        brandCyan: "--brand-cyan",
+        bugCoral: "--bug-coral",
+        okSage: "--ok-sage",
+        hintOchre: "--hint-ochre",
+      };
+      for (const [key, cssVar] of Object.entries(map)) {
+        if (CONFIG.theme[key]) root.setProperty(cssVar, CONFIG.theme[key]);
+      }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && CONFIG.theme.brandTeal) meta.content = CONFIG.theme.brandTeal;
+    }
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
