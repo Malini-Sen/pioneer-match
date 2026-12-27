@@ -29,7 +29,7 @@ A memory-card game for the GWIST website. Flip two cards to match a woman in STE
 
 - **Add or change a pioneer:** edit `PIONEERS` in `data.js`. `photo` is optional; without one, the popup shows her initials.
 - **Back-to-site link:** set `CONFIG.siteUrl` in `data.js`.
-- **Brand:** edit the `:root` variables in `style.css`. Current palette: teal `#007876`, deep teal `#004646`, gold `#f0c350`, font Open Sans.
+- **Brand:** edit `CONFIG.theme` in `data.js` (mirrored by the `:root` variables in `style.css`). Current GWiST × Plaksha palette: paper `#F4E9DA`, ink `#044544`, brandTeal `#027978`, brandCyan `#03A2B5`, bugCoral `#C84B31`, okSage `#1D7A57`, hintOchre `#B5710A`, font Open Sans.
 
 ## Accessibility
 

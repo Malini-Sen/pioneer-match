@@ -9,6 +9,18 @@ const CONFIG = {
   siteName: "GWIST",
   siteUrl: "/", // TODO: set to the GWIST homepage URL
 
+  // Overarching GWiST × Plaksha theme — mirrors CSS custom properties in style.css.
+  // Updating any hex value here automatically re-themes the entire game on load.
+  theme: {
+    paper:     "#F4E9DA", // Derived from GWiST logo parchment (#F0E0CD)
+    ink:       "#044544", // Exact GWiST logo pine ink
+    brandTeal: "#027978", // Exact Plaksha logo canopy teal
+    brandCyan: "#03A2B5", // Exact Plaksha logo lagoon cyan
+    bugCoral:  "#C84B31", // Bug stamp & mismatch accent
+    okSage:    "#1D7A57", // Solved / matched accent
+    hintOchre: "#B5710A", // Hints, stars & hot streak accent
+  },
+
   // Difficulty modes: cols × rows when the screen is portrait (swapped on wide screens).
   modes: [
     { id: "easy",   label: "Easy",   size: "4×3", cols: 3, rows: 4, pairs: 6 },
