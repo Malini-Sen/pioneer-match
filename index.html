@@ -12,9 +12,15 @@
 
     <!-- ===================== START ===================== -->
     <section id="screen-start" class="screen active" aria-labelledby="start-title">
+      <div id="start-bg-cards" class="start-bg-cards" aria-hidden="true"></div>
       <div class="start-inner">
-        <p class="eyebrow" data-text="siteName"></p>
-        <h1 id="start-title" class="logo">Pioneer<br><span>Match</span></h1>
+        <div class="brand-lockup">
+          <img src="images/gwist-logo.png" alt="GWIST" class="brand-logo" width="600" height="144">
+        </div>
+        <h1 id="start-title" class="logo" aria-label="Pioneer Match">
+          <span class="logo-word">Pion<span class="e-card e-1" role="button" tabindex="0" aria-label="Flip letter e card" aria-pressed="false"><span class="e-inner"><span class="e-back" aria-hidden="true"></span><span class="e-front" aria-hidden="true">e</span></span></span><span class="e-card e-2" role="button" tabindex="0" aria-label="Flip letter e card" aria-pressed="false"><span class="e-inner"><span class="e-back" aria-hidden="true"></span><span class="e-front" aria-hidden="true">e</span></span></span>r</span>
+          <span class="logo-word">Match</span>
+        </h1>
         <p class="tagline" data-text="tagline"></p>
 
         <fieldset class="modes">
@@ -38,6 +44,11 @@
         <div class="stat"><span class="stat-label">Time</span><span id="timer" class="stat-value">0:00</span></div>
         <div class="stat"><span class="stat-label">Pairs</span><span id="pairs" class="stat-value">0/8</span></div>
       </header>
+      <ul class="group-legend" aria-label="Card color key">
+        <li data-group="historical"><span class="legend-dot" aria-hidden="true"></span>Historical</li>
+        <li data-group="india"><span class="legend-dot" aria-hidden="true"></span>India</li>
+        <li data-group="present"><span class="legend-dot" aria-hidden="true"></span>Present day</li>
+      </ul>
       <div id="board-wrap" class="board-wrap">
         <div id="board" class="board" role="group" aria-label="Memory cards"></div>
       </div>
@@ -119,6 +130,75 @@
       }
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta && CONFIG.theme.brandTeal) meta.content = CONFIG.theme.brandTeal;
+    }
+
+    // Build decorative rows of cards on the start screen (UI only).
+    const bgCards = document.getElementById("start-bg-cards");
+    if (bgCards) {
+      const variants = ["", "", "ochre", "", "coral", "", "", "cyan", "", "sage", "", ""];
+      for (let r = 0; r < 9; r++) {
+        const row = document.createElement("div");
+        row.className = "bg-row" + (r % 2 ? " bg-row-alt" : "");
+        for (let c = 0; c < 20; c++) {
+          const card = document.createElement("span");
+          const v = variants[(r * 5 + c * 3) % variants.length];
+          card.className = "bg-card" + (v ? ` bg-card-${v}` : "");
+          row.appendChild(card);
+        }
+        bgCards.appendChild(row);
+      }
+    }
+
+    // Play the "e" card match flip once on load, then let players click to flip & re-match (UI only).
+    const eCards = Array.from(document.querySelectorAll(".e-card"));
+    if (eCards.length === 2) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let introTimers = [];
+      const clearIntro = () => { introTimers.forEach(clearTimeout); introTimers = []; };
+
+      const triggerMatch = () => {
+        eCards.forEach((c) => c.classList.remove("is-matched"));
+        void eCards[0].offsetWidth; // restart CSS match animation cleanly
+        eCards.forEach((c) => c.classList.add("is-matched"));
+      };
+
+      const toggleCard = (c) => {
+        clearIntro();
+        const up = c.classList.toggle("is-flipped");
+        c.setAttribute("aria-pressed", String(up));
+        if (eCards.every((el) => el.classList.contains("is-flipped"))) {
+          setTimeout(() => {
+            if (eCards.every((el) => el.classList.contains("is-flipped"))) triggerMatch();
+          }, reduced ? 0 : 280);
+        } else {
+          eCards.forEach((el) => el.classList.remove("is-matched"));
+        }
+      };
+
+      eCards.forEach((c) => {
+        c.addEventListener("click", () => toggleCard(c));
+        c.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCard(c);
+          }
+        });
+      });
+
+      if (reduced) {
+        eCards.forEach((c) => {
+          c.classList.add("is-flipped", "is-matched");
+          c.setAttribute("aria-pressed", "true");
+        });
+      } else {
+        introTimers.push(
+          setTimeout(() => { eCards[0].classList.add("is-flipped"); eCards[0].setAttribute("aria-pressed", "true"); }, 280),
+          setTimeout(() => { eCards[1].classList.add("is-flipped"); eCards[1].setAttribute("aria-pressed", "true"); }, 560),
+          setTimeout(() => {
+            if (eCards.every((el) => el.classList.contains("is-flipped"))) triggerMatch();
+          }, 980)
+        );
+      }
     }
   </script>
   <script src="game.js"></script>

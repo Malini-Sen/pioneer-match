@@ -13,7 +13,7 @@ A memory-card game for the GWIST website. Flip two cards to match a woman in STE
 | `data.js` | All content: `CONFIG` (site URL, difficulty modes, star thresholds, messages) and `PIONEERS` (35 women) |
 | `game.js` | All game logic, no content |
 | `images/` | Portraits from Wikimedia Commons (credited in each popup) |
-| `fonts/` | Open Sans (SIL Open Font License), bundled so the game works offline |
+| `fonts/` | Open Sans, Lora & Fraunces (SIL Open Font License), bundled so the game works offline |
 | `FACT-CHECK.md` | Checklist for the second team member to verify every fact |
 
 ## How it plays
@@ -29,7 +29,8 @@ A memory-card game for the GWIST website. Flip two cards to match a woman in STE
 
 - **Add or change a pioneer:** edit `PIONEERS` in `data.js`. `photo` is optional; without one, the popup shows her initials.
 - **Back-to-site link:** set `CONFIG.siteUrl` in `data.js`.
-- **Brand:** edit `CONFIG.theme` in `data.js` (mirrored by the `:root` variables in `style.css`). Current GWiST × Plaksha palette: paper `#F4E9DA`, ink `#044544`, brandTeal `#027978`, brandCyan `#03A2B5`, bugCoral `#C84B31`, okSage `#1D7A57`, hintOchre `#B5710A`, font Open Sans.
+- **Brand:** edit `CONFIG.theme` in `data.js` (mirrored by the `:root` variables in `style.css`). Current GWiST × Plaksha palette: paper `#F4E9DA`, ink `#044544`, brandTeal `#027978`, brandCyan `#03A2B5`, bugCoral `#C84B31`, okSage `#1D7A57`, hintOchre `#B5710A`, fonts Lora (display) & Open Sans (body).
+- **Logo & card-back watermark:** `images/gwist-logo.png` (wordmark without subtext) and `images/gwist-mark.png` (woman silhouette `I` monogram used as a CSS mask on card backs).
 
 ## Accessibility
 
