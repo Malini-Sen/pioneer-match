@@ -13,7 +13,9 @@
     <!-- ===================== START ===================== -->
     <section id="screen-start" class="screen active" aria-labelledby="start-title">
       <div class="start-inner">
-        <p class="eyebrow" data-text="siteName"></p>
+        <div class="brand-lockup">
+          <img src="images/gwist-logo.png" alt="GWIST" class="brand-logo" width="600" height="144">
+        </div>
         <h1 id="start-title" class="logo">Pioneer<br><span>Match</span></h1>
         <p class="tagline" data-text="tagline"></p>
 
@@ -38,6 +40,11 @@
         <div class="stat"><span class="stat-label">Time</span><span id="timer" class="stat-value">0:00</span></div>
         <div class="stat"><span class="stat-label">Pairs</span><span id="pairs" class="stat-value">0/8</span></div>
       </header>
+      <ul class="group-legend" aria-label="Card color key">
+        <li data-group="historical"><span class="legend-dot" aria-hidden="true"></span>Historical</li>
+        <li data-group="india"><span class="legend-dot" aria-hidden="true"></span>India</li>
+        <li data-group="present"><span class="legend-dot" aria-hidden="true"></span>Present day</li>
+      </ul>
       <div id="board-wrap" class="board-wrap">
         <div id="board" class="board" role="group" aria-label="Memory cards"></div>
       </div>
