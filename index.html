@@ -12,13 +12,14 @@
 
     <!-- ===================== START ===================== -->
     <section id="screen-start" class="screen active" aria-labelledby="start-title">
+      <div id="start-bg-cards" class="start-bg-cards" aria-hidden="true"></div>
       <div class="start-inner">
         <div class="brand-lockup">
           <img src="images/gwist-logo.png" alt="GWIST" class="brand-logo" width="600" height="144">
         </div>
-        <h1 id="start-title" class="logo">
-          <span class="logo-word">Pioneer</span>
-          <span class="logo-word">Match</span>
+        <h1 id="start-title" class="logo" aria-label="Pioneer Match">
+          <span class="logo-word" aria-hidden="true">Pion<span class="e-card e-1"><span class="e-inner"><span class="e-back"></span><span class="e-front">e</span></span></span><span class="e-card e-2"><span class="e-inner"><span class="e-back"></span><span class="e-front">e</span></span></span>r</span>
+          <span class="logo-word" aria-hidden="true">Match</span>
         </h1>
         <p class="tagline" data-text="tagline"></p>
 
@@ -129,6 +130,23 @@
       }
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta && CONFIG.theme.brandTeal) meta.content = CONFIG.theme.brandTeal;
+    }
+
+    // Build decorative rows of cards on the start screen (UI only).
+    const bgCards = document.getElementById("start-bg-cards");
+    if (bgCards) {
+      const variants = ["", "", "ochre", "", "coral", "", "", "cyan", "", "sage", "", ""];
+      for (let r = 0; r < 9; r++) {
+        const row = document.createElement("div");
+        row.className = "bg-row" + (r % 2 ? " bg-row-alt" : "");
+        for (let c = 0; c < 20; c++) {
+          const card = document.createElement("span");
+          const v = variants[(r * 5 + c * 3) % variants.length];
+          card.className = "bg-card" + (v ? ` bg-card-${v}` : "");
+          row.appendChild(card);
+        }
+        bgCards.appendChild(row);
+      }
     }
   </script>
   <script src="game.js"></script>
