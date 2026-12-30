@@ -7,15 +7,18 @@
 
   const $ = (sel) => document.querySelector(sel);
   const STORE_KEY = "pioneerMatch.v1";
+  const RECENT_MEMORY = 20; // how many pioneers from the latest rounds to hold back
   const GROUPS = Object.keys(CONFIG.groups);
   const byId = Object.fromEntries(PIONEERS.map((p) => [p.id, p]));
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ------------------------------------------------------------ storage */
   const store = (() => {
-    let data = { met: [], best: {}, mode: null };
+    let data = { met: [], best: {}, mode: null, seen: {}, recent: [] };
     try { Object.assign(data, JSON.parse(localStorage.getItem(STORE_KEY)) || {}); } catch (e) { /* ignore */ }
     data.met = data.met.filter((id) => byId[id]);
+    if (!data.seen || typeof data.seen !== "object") data.seen = {};
+    data.recent = (Array.isArray(data.recent) ? data.recent : []).filter((id) => byId[id]);
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } };
     return {
       get met() { return data.met; },
@@ -23,6 +26,14 @@
       meet(id) { if (!data.met.includes(id)) { data.met.push(id); save(); } },
       best: (mode) => data.best[mode] || null,
       setBest(mode, val) { data.best[mode] = val; save(); },
+      seenCount: (id) => data.seen[id] || 0,
+      wasRecent: (id) => data.recent.includes(id),
+      // Remember who was on the board, so the next rounds can favour other pioneers.
+      recordRound(ids) {
+        ids.forEach((id) => { data.seen[id] = (data.seen[id] || 0) + 1; });
+        data.recent = ids.concat(data.recent.filter((id) => !ids.includes(id))).slice(0, RECENT_MEMORY);
+        save();
+      },
       get mode() { return data.mode; },
       set mode(m) { data.mode = m; save(); },
     };
@@ -42,7 +53,7 @@
     const s = Math.floor(ms / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   };
-  const initials = (name) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const initials = (name) => { const w = name.split(/\s+/).filter(Boolean); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); };
   const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion.matches ? 0 : ms));
 
   function photoEl(p, cls) {
@@ -108,17 +119,41 @@
   }
 
   /* ------------------------------------------------------------ round setup */
-  // Spread pairs across all three groups as evenly as possible; prefer pioneers not met yet.
+  // How likely a pioneer is to be dealt: not met yet > seen rarely > seen often,
+  // and anyone from the last couple of rounds is held back (but never ruled out).
+  function weightFor(p) {
+    let w = 1 / (1 + store.seenCount(p.id));
+    if (!store.isMet(p.id)) w *= 4;
+    if (store.wasRecent(p.id)) w *= 0.1;
+    return w;
+  }
+
+  // Weighted random pick of k items without repeats.
+  function weightedSample(pool, k) {
+    const items = pool.map((p) => ({ p, w: weightFor(p) }));
+    const out = [];
+    while (out.length < k && items.length) {
+      const total = items.reduce((sum, it) => sum + it.w, 0);
+      let r = Math.random() * total;
+      let i = 0;
+      while (i < items.length - 1 && (r -= items[i].w) > 0) i++;
+      out.push(items.splice(i, 1)[0].p);
+    }
+    return out;
+  }
+
+  // Spread pairs across all three groups as evenly as possible, then pick within each group by weight.
   function choosePioneers(n) {
-    const counts = Object.fromEntries(GROUPS.map((g) => [g, Math.floor(n / GROUPS.length)]));
-    shuffle(GROUPS).slice(0, n % GROUPS.length).forEach((g) => counts[g]++);
-    const chosen = [];
-    GROUPS.forEach((g) => {
-      const pool = shuffle(PIONEERS.filter((p) => p.group === g));
-      pool.sort((a, b) => store.isMet(a.id) - store.isMet(b.id));
-      chosen.push(...pool.slice(0, counts[g]));
-    });
-    return chosen;
+    const pools = Object.fromEntries(GROUPS.map((g) => [g, PIONEERS.filter((p) => p.group === g)]));
+    const counts = Object.fromEntries(GROUPS.map((g) => [g, 0]));
+    const order = shuffle(GROUPS);
+    for (let left = n, i = 0, guard = 0; left > 0 && guard < n * GROUPS.length * 2; i++, guard++) {
+      const g = order[i % order.length];
+      if (counts[g] < pools[g].length) { counts[g]++; left--; }
+    }
+    const chosen = GROUPS.flatMap((g) => weightedSample(pools[g], counts[g]));
+    store.recordRound(chosen.map((p) => p.id));
+    return shuffle(chosen);
   }
 
   const state = {
